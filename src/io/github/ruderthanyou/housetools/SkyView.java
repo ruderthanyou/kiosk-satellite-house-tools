@@ -253,7 +253,8 @@ final class SkyView extends View {
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) return;
-        float t = SystemClock.uptimeMillis() / 1000f;
+        // Animation clock in double: a float loses its fractions after days of uptime and the rain fell in bands.
+        double t = SystemClock.uptimeMillis() / 1000.0;
         boolean night = sunElevation < -6;
 
         // Sky gradient by the sun's height: night, twilight, day (kept dark: this is the dark-room screensaver).

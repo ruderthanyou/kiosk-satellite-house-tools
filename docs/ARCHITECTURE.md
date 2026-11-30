@@ -82,6 +82,7 @@ All sizes on the photo screen are "reference pixels": measured on a screen 800 p
 - **Moon**: a low-precision lunar position (mean longitude, anomaly and argument of latitude, with the main correction terms), good to about a degree, then the same conversion.
 - **Sun**: Home Assistant's `sun.sun` azimuth and elevation.
 - **Clouds**: each cloud is drawn once into a bitmap (a cluster of soft puffs) and slid across the screen in three depth layers. The bitmap has a margin above, below and to the sides, because the tallest puffs and their highlights reach past the cloud's box; without it the top of a big cloud was cut flat.
+- **Animation clock**: seconds since the tablet started, kept as a double. As a float it lost its fractions after days of uptime, so rain fell in bands and clouds moved in steps (fixed in 0.5.5).
 - **Screen**: looking toward the equator, azimuth 90 degrees either side of it across the width, altitude 0 to 75 degrees from the bottom up. Below the equator the view turns to face north and NASA's south-up moon images are used.
 
 ## Build and release
