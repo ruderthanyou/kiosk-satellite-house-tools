@@ -802,7 +802,10 @@ final class Screensaver implements OverlayFactory {
                         52,
                         conditionColor(state),
                         300
-                    )
+                    ),
+                    // Its own width: with the default (as wide as the corner) it was cut to the width of the
+                    // lines under it, so "60°F" showed as "6" on a short "Sunny" day.
+                    gapBelow(0)
                 );
                 dayWeather.addView(iconLine(conditionName(state), conditionIcon(state), 27, 22, TEXT, 300), lineGap());
                 Double h = plugin.forecastHigh(), l = plugin.forecastLow();
@@ -840,7 +843,7 @@ final class Screensaver implements OverlayFactory {
                         true
                     );
                     value.setTextColor(color);
-                    dewBox.addView(value);
+                    dewBox.addView(value, gapBelow(0));
                     // Line 2: the humidity with a small icon, the same size as the weather corner's lines.
                     if (hum instanceof Number) dewBox.addView(
                         iconLine(
