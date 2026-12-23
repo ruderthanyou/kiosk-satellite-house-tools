@@ -54,7 +54,7 @@ import me.jxl.kiosk.plugins.PluginHost;
  *       date and Weather Mood style buttons along the bottom.</li>
  * </ul>
  *
- * <p>Taps: right third = next photo, left third = previous, middle = close (Kiosk Satellite also closes on a
+ * <p>Taps: right sixth = next photo, left sixth = previous, the wide middle = close (Kiosk Satellite also closes on a
  * double tap). Chips handle their own taps.
  *
  * <p>Threads: everything here runs on the main thread except downloads (photo list, photos, face pictures, the
@@ -661,7 +661,8 @@ final class Screensaver implements OverlayFactory {
             hintParams.topMargin = dp(10);
             column.addView(hint, hintParams);
 
-            // Taps on the photo itself: right third = next, left third = previous, middle = close.
+            // Taps on the photo itself: right sixth = next, left sixth = previous, the wide middle = close
+            // (was thirds until 0.5.7; walk-by taps landed on a side and flipped the photo instead of closing).
             // Acts on the tap at once; chips handle their own taps.
             GestureDetector taps = new GestureDetector(
                 context,
@@ -674,9 +675,9 @@ final class Screensaver implements OverlayFactory {
                     @Override
                     public boolean onSingleTapUp(MotionEvent e) {
                         try {
-                            float third = getWidth() / 3f;
-                            if (e.getX() > 2 * third) step(1);
-                            else if (e.getX() < third) step(-1);
+                            float edge = getWidth() / 6f;
+                            if (e.getX() > getWidth() - edge) step(1);
+                            else if (e.getX() < edge) step(-1);
                             else plugin.closeScreensaver();
                         } catch (Throwable error) {
                             plugin.log("Photo tap: " + error);

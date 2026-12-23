@@ -7,7 +7,7 @@ Small helpers for tablets running [Kiosk Satellite](https://github.com/jxlarrea/
 A screensaver for a lit room, shown under the name you choose (Home Screensaver by default). In a dark room (below 2 lux by default) the plugin steps aside and the tablet's own screensaver shows, such as Weather Mood.
 
 - Family photos at random from a Home Assistant media folder, every photo once before any repeats. Bursts are left out of the list, so the same moment rarely shows twice.
-- Tap the right side for the next photo and the left side for the previous one. Tap the middle to close. A double tap also closes it.
+- Tap near the right edge for the next photo and near the left edge for the previous one (the outer sixth of the screen on each side). Tap anywhere else to close. A double tap also closes it.
 - Chips in the style of Weather Mood's buttons: faces (gray when away), **Inside** temperature and humidity for the room, the thermostat when it's on, the garage door, the alarm and any alert.
 - This room's lights as buttons. Tap one to switch it. Give lights the Home Assistant label **Screensaver** to choose which ones show; without labels, the first working lights show (up to 6), and when a light group exists its numbered bulbs are left out.
 - Its own corners: clock and date (top left), Outside weather with today's high and low (bottom right), and the dew point colored by comfort (no label, just its icon) with the humidity under it (bottom left). Turn off Kiosk Satellite's corner widgets to avoid doubles.
