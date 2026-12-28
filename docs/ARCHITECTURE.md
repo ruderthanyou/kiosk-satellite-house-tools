@@ -11,7 +11,7 @@ House Tools is a Kiosk Satellite plugin: Java code that Kiosk Satellite loads in
 | `src/.../VoiceSkin.java`        | The voice skin: follows `voice.skin`, then `voice.overlay`/`level`/`text`/`appearance` while picked; full screen and docked looks, the animated logo |
 | `src/.../Screensaver.java`      | The screensaver view: photo screen and night screen, taps, chips, corners                                                                            |
 | `src/.../SkyView.java`          | The animated sky: colors, stars, moon, sun, clouds, rain, snow, lightning                                                                            |
-| `src/.../AlertBanner.java`      | The alert bar (bottom; top on our saver)                                                                                                              |
+| `src/.../AlertBanner.java`      | The alert bar (bottom; top on our saver)                                                                                                             |
 | `src/.../Net.java`              | HTTP downloads, image decoding and JSON helpers                                                                                                      |
 | `assets/stars.csv`              | The bright-star catalog                                                                                                                              |
 | `assets/icon.png`               | The plugin icon                                                                                                                                      |

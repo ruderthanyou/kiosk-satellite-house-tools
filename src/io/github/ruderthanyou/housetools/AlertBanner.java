@@ -90,10 +90,10 @@ final class AlertBanner {
         if (host == null) return false;
         final List<Map<String, Object>> alerts = new ArrayList<>(current);
         try {
-            OverlaySpec spec = (plugin.screensaverUp()
-                ? OverlaySpec.at(OverlaySpec.TOP).inset(0, 12, 0, 0)
-                : OverlaySpec.at(OverlaySpec.BOTTOM).inset(0, 0, 0, 16)
-            ).closeOnBack(false);
+            OverlaySpec spec =
+                (plugin.screensaverUp()
+                        ? OverlaySpec.at(OverlaySpec.TOP).inset(0, 12, 0, 0)
+                        : OverlaySpec.at(OverlaySpec.BOTTOM).inset(0, 0, 0, 16)).closeOnBack(false);
             try {
                 spec = spec.layer(OverlaySpec.LAYER_TOP).enter(OverlaySpec.SLIDE).exit(OverlaySpec.SLIDE);
             } catch (LinkageError older) {
