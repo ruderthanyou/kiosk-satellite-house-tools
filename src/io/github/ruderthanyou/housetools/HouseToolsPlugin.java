@@ -108,6 +108,7 @@ public final class HouseToolsPlugin implements KioskPlugin {
     private Boolean modeApplied; // what setScreensaverMode last did: true = ours, false = cleared
     private volatile boolean alertBannerOn = true;
     private volatile int alertMinutes = 5;
+    private volatile String alertsSwitch = "", alertVolume = ""; // helpers: this tablet's alerts on/off and chime volume
     // Pages where the screensaver waits (settings and add-on screens, where people read and type or dictate).
     static final String DEFAULT_HOLD_PAGES =
         "^/(config|developer-tools|hassio|profile)(/|$)|^/[0-9a-f]{8}_[a-z0-9_]+(/|$)";
@@ -276,6 +277,10 @@ public final class HouseToolsPlugin implements KioskPlugin {
             "|" +
             alertsEntity +
             "|" +
+            alertsSwitch +
+            "|" +
+            alertVolume +
+            "|" +
             weatherEntity +
             "|" +
             preferSensors
@@ -403,7 +408,7 @@ public final class HouseToolsPlugin implements KioskPlugin {
                         houseData = Net.map(Net.plain(result));
                         screensaver.dataChanged();
                         final List<Object> alerts = Net.list(houseData.get("alerts"));
-                        final boolean on = alertBannerOn;
+                        final boolean on = alertBannerOn && !Boolean.FALSE.equals(houseData.get("alerts_on"));
                         main.post(() -> {
                             if (alive) banner.update(alerts, on);
                         });
@@ -469,6 +474,8 @@ public final class HouseToolsPlugin implements KioskPlugin {
         garageEntity = entity(settings.get("garageEntity"));
         alarmEntity = entity(settings.get("alarmEntity"));
         alertsEntity = entity(settings.get("alertsEntity"));
+        alertsSwitch = entity(settings.get("alertsSwitch"));
+        alertVolume = entity(settings.get("alertVolume"));
         String index = text(settings.get("photoIndexPath"), "/local/screensaver/photo_index.json");
         photoIndexPath = index.startsWith("/") ? index : "/" + index;
         Object soft = settings.get("softText");
@@ -695,7 +702,13 @@ public final class HouseToolsPlugin implements KioskPlugin {
             "{% set weather = {'state': states(wx), 'temp': state_attr(wx,'temperature'), 'unit': state_attr(wx,'temperature_unit') or ''," +
             " 'hum': state_attr(wx,'humidity'), 'dew': state_attr(wx,'dew_point'), 'wind': state_attr(wx,'wind_speed'), 'wind_unit': state_attr(wx,'wind_speed_unit') or ''," +
             " 'cloud': state_attr(wx,'cloud_coverage')} if wx else {} %}" +
+            "{% set asw = '" +
+            alertsSwitch +
+            "' %}{% set avol = '" +
+            alertVolume +
+            "' %}" +
             "{{ {'area': (area_name(area) if area else '') or '', 'climate': clim, 'people': ns.p," +
+            " 'alerts_on': not (asw and is_state(asw, 'off')), 'alert_vol': (states(avol) | float(100)) if avol else 100," +
             " 'garage': states(garage) if garage else '', 'alarm': states(alarm) if alarm else ''," +
             " 'alerts': (items if items is list else []), 'lights': ns.l, 'weather': weather," +
             " 'sun': state_attr('sun.sun','elevation'), 'sun_az': state_attr('sun.sun','azimuth')," +
@@ -723,6 +736,43 @@ public final class HouseToolsPlugin implements KioskPlugin {
     void screensaverChanged() {
         main.post(() -> {
             if (alive) banner.screensaverChanged();
+        });
+    }
+
+    void alertChipTapped() {
+        banner.chipTapped();
+    }
+
+    /** Clear one alert in Home Assistant: turn a helper off, press a button or run a script. */
+    void clearAlert(String entityId) {
+        PluginHost h = host();
+        if (h == null || !entityId.matches("[a-z0-9_]+\\.[a-z0-9_]+")) return;
+        String domain = entityId.substring(0, entityId.indexOf('.'));
+        Map<String, Object> message = new HashMap<>();
+        message.put("type", "call_service");
+        message.put("domain", domain);
+        message.put(
+            "service",
+            domain.endsWith("button") ? "press" : "script".equals(domain) ? "turn_on" : "turn_off"
+        );
+        message.put("target", Collections.singletonMap("entity_id", entityId));
+        h.haCall(message, (ok, data, error) -> {
+            if (ok) return;
+            log("Clear alert " + entityId + ": " + error);
+            main.post(() -> {
+                if (alive) banner.show(); // it's still there, so say so
+            });
+        });
+    }
+
+    /** The notification chime, at this tablet's alert volume (0 = silent). */
+    void playAlertChime() {
+        PluginHost h = host();
+        Object volume = houseData.get("alert_vol");
+        double level = volume instanceof Number ? ((Number) volume).doubleValue() / 100 : 1;
+        if (h == null || level <= 0) return;
+        h.executeCommand("playChime", Collections.singletonMap("volume", Math.min(1, level)), (ok, data, error) -> {
+            if (!ok) log("Alert chime: " + error);
         });
     }
 

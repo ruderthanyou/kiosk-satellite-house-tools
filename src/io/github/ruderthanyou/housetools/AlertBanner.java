@@ -25,8 +25,9 @@ import me.jxl.kiosk.plugins.PluginHost;
 /**
  * A slim bar for the same alerts the
  * chosen alerts entity lists in its 'items' attribute ({key, name, color} each). It appears when a new alert starts, goes away after the
- * set minutes or a tap, and comes back only for an alert it hasn't shown yet. Over the dashboard it sits at the
+ * set minutes, and comes back only for an alert it hasn't shown yet. Over the dashboard it sits at the
  * bottom, clear of a menu along the top; over our screensaver at the top, clear of its buttons along the bottom.
+ * A tap clears the alerts in Home Assistant, so they go away everywhere; one that can't be cleared only hides here.
  */
 final class AlertBanner {
 
@@ -37,6 +38,7 @@ final class AlertBanner {
     private final Set<String> shown = new HashSet<>(); // alert keys already announced
     private List<Map<String, Object>> current = new ArrayList<>();
     private boolean visible;
+    private boolean primed; // the first list after a start is old news: show it, but don't chime
 
     AlertBanner(HouseToolsPlugin plugin) {
         this.plugin = plugin;
@@ -53,14 +55,46 @@ final class AlertBanner {
         }
         shown.retainAll(keys); // a cleared alert can announce itself again next time
         current = list;
+        if (list.isEmpty()) primed = true;
         if (!enabled || list.isEmpty()) {
             hide();
             return;
         }
-        boolean fresh = false;
-        for (String k : keys) if (shown.add(k)) fresh = true;
+        boolean fresh = false, chime = false;
+        for (Map<String, Object> a : list) {
+            if (!shown.add(Net.str(a.get("key")))) continue;
+            fresh = true;
+            if (Boolean.TRUE.equals(a.get("chime"))) chime = true;
+        }
+        if (chime && primed) plugin.playAlertChime();
         if (fresh) show();
         else if (visible) show(); // refresh text for the alerts still listed
+        primed = true;
+    }
+
+    /** What a tap acts on: 'tap' if the alert has one (a script), else 'clear' (a helper or a button); "" = nothing. */
+    static String target(Map<String, Object> alert) {
+        String tap = Net.str(alert.get("tap"));
+        return tap.isEmpty() ? Net.str(alert.get("clear")) : tap;
+    }
+
+    static boolean clearable(List<Map<String, Object>> alerts) {
+        for (Map<String, Object> a : alerts) if (!target(a).isEmpty()) return true;
+        return false;
+    }
+
+    /** Main thread, a tap on the screensaver's alert chip: clear a single alert; several are listed in the bar first. */
+    void chipTapped() {
+        if (current.size() == 1) clear(current);
+        else if (current.size() > 1) show();
+    }
+
+    private void clear(List<Map<String, Object>> alerts) {
+        for (Map<String, Object> a : alerts) {
+            String entity = target(a);
+            if (!entity.isEmpty()) plugin.clearAlert(entity);
+        }
+        hide();
     }
 
     /** Main thread: the screensaver came up or went away, so a bar on screen moves to its other place. */
@@ -79,7 +113,7 @@ final class AlertBanner {
 
     private final Runnable autoHide = this::hide;
 
-    private void show() {
+    void show() {
         if (!place()) return;
         main.removeCallbacks(autoHide);
         main.postDelayed(autoHide, plugin.alertMinutes() * 60_000L);
@@ -153,7 +187,7 @@ final class AlertBanner {
         bar.addView(text);
 
         TextView dismiss = new TextView(context);
-        dismiss.setText("Tap to hide");
+        dismiss.setText(clearable(alerts) ? "Tap to clear" : "Tap to hide");
         theme.styleText(dismiss, 13, 400, "onSurface");
         dismiss.setTextColor(0x99F5F7FA);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
@@ -165,8 +199,10 @@ final class AlertBanner {
 
         bar.setOnClickListener(v -> {
             try {
-                hide();
-            } catch (Throwable ignored) {}
+                clear(alerts);
+            } catch (Throwable error) {
+                plugin.log("Alert tap: " + error);
+            }
         });
         return bar;
     }

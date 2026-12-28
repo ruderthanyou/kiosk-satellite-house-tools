@@ -1102,7 +1102,17 @@ final class Screensaver implements OverlayFactory {
             if (!alerts.isEmpty()) {
                 String first = Net.str(Net.map(alerts.get(0)).get("name"));
                 String label = alerts.size() == 1 ? first : alerts.size() + " alerts";
-                status.add(chip(label, "mdi:bell-ring", AlertBanner.colorFor(Net.map(alerts.get(0))), TEXT));
+                TextView alertChip = chip(
+                    label,
+                    "mdi:bell-ring",
+                    AlertBanner.colorFor(Net.map(alerts.get(0))),
+                    TEXT
+                );
+                boolean clearable = false;
+                for (Object o : alerts) if (!AlertBanner.target(Net.map(o)).isEmpty()) clearable = true;
+                // Nothing to clear: no listener, so the tap closes the screensaver like one on the photo.
+                if (clearable) alertChip.setOnClickListener(v -> plugin.alertChipTapped());
+                status.add(alertChip);
             }
             rebuildTop();
         }

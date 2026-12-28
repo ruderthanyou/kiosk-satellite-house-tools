@@ -3,11 +3,11 @@
   "apiVersion": 1,
   "id": "house-tools",
   "name": "House Tools",
-  "version": "0.5.8",
+  "version": "0.6.0",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.ruderthanyou.housetools.HouseToolsPlugin",
-  "description": "Small helpers for always-on tablets. Screensaver: family photos at random with face chips, inside climate, house status and this room's lights you can tap (tap the middle to close, the sides to change photos). Alert banner: alerts as a bar at the top that hides itself after a few minutes. Auto-close: closes windows left on top, such as the Google Assistant pop-up. Touch tracking: Last touched and In use.",
+  "description": "Small helpers for always-on tablets. Screensaver: family photos at random with face chips, inside climate, house status and this room's lights you can tap (tap the middle to close, the sides to change photos). Alert banner: alerts as a bar; one tap clears them everywhere. Auto-close: closes windows left on top, such as the Google Assistant pop-up. Touch tracking: Last touched and In use.",
   "author": "ruderthanyou",
   "license": "MIT",
   "capabilities": [
@@ -136,7 +136,7 @@
       "title": "Alerts",
       "default": "",
       "group": "Alert banner",
-      "description": "An entity whose 'items' attribute lists the current alerts as {key, name, color}. Used by the banner and the alert chip."
+      "description": "An entity whose 'items' attribute lists the current alerts as {key, name, color, clear, tap, chime}. Used by the banner and the alert chip."
     },
     {
       "key": "photoIndexPath",
@@ -227,7 +227,7 @@
       "title": "Show alert banner",
       "default": true,
       "group": "Alert banner",
-      "description": "A bar at the top of the screen for the alerts the switch LEDs show."
+      "description": "A bar for the current alerts: at the bottom over the dashboard, at the top over this plugin's screensaver."
     },
     {
       "key": "alertMinutes",
@@ -239,7 +239,23 @@
       "step": 1,
       "unit": "min",
       "group": "Alert banner",
-      "description": "The banner hides itself after this long, or when tapped. A new alert brings it back."
+      "description": "The banner hides itself after this long. A tap clears the alerts everywhere. A new alert brings it back."
+    },
+    {
+      "key": "alertsSwitch",
+      "type": "entity",
+      "title": "Alerts on this tablet",
+      "default": "",
+      "group": "Alert banner",
+      "description": "Optional on/off helper: off = no banner on this tablet."
+    },
+    {
+      "key": "alertVolume",
+      "type": "entity",
+      "title": "Chime volume",
+      "default": "",
+      "group": "Alert banner",
+      "description": "Optional number helper from 0 to 100 for the chime of alerts that ask for one. 0 = silent; empty = full."
     },
     {
       "key": "voiceTitle",
