@@ -23,9 +23,10 @@ import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * A slim bar at the top of the screen, over the dashboard and the screensaver, for the same alerts the
+ * A slim bar for the same alerts the
  * chosen alerts entity lists in its 'items' attribute ({key, name, color} each). It appears when a new alert starts, goes away after the
- * set minutes or a tap, and comes back only for an alert it hasn't shown yet.
+ * set minutes or a tap, and comes back only for an alert it hasn't shown yet. Over the dashboard it sits at the
+ * bottom, clear of a menu along the top; over our screensaver at the top, clear of its buttons along the bottom.
  */
 final class AlertBanner {
 
@@ -62,6 +63,11 @@ final class AlertBanner {
         else if (visible) show(); // refresh text for the alerts still listed
     }
 
+    /** Main thread: the screensaver came up or went away, so a bar on screen moves to its other place. */
+    void screensaverChanged() {
+        if (visible) place();
+    }
+
     void hide() {
         main.removeCallbacks(autoHide);
         if (!visible) return;
@@ -74,11 +80,20 @@ final class AlertBanner {
     private final Runnable autoHide = this::hide;
 
     private void show() {
+        if (!place()) return;
+        main.removeCallbacks(autoHide);
+        main.postDelayed(autoHide, plugin.alertMinutes() * 60_000L);
+    }
+
+    private boolean place() {
         PluginHost host = plugin.host();
-        if (host == null) return;
+        if (host == null) return false;
         final List<Map<String, Object>> alerts = new ArrayList<>(current);
         try {
-            OverlaySpec spec = OverlaySpec.at(OverlaySpec.TOP).inset(0, 12, 0, 0).closeOnBack(false);
+            OverlaySpec spec = (plugin.screensaverUp()
+                ? OverlaySpec.at(OverlaySpec.TOP).inset(0, 12, 0, 0)
+                : OverlaySpec.at(OverlaySpec.BOTTOM).inset(0, 0, 0, 16)
+            ).closeOnBack(false);
             try {
                 spec = spec.layer(OverlaySpec.LAYER_TOP).enter(OverlaySpec.SLIDE).exit(OverlaySpec.SLIDE);
             } catch (LinkageError older) {
@@ -97,10 +112,9 @@ final class AlertBanner {
             visible = true;
         } catch (Throwable error) {
             plugin.log("Alert banner: " + error);
-            return;
+            return false;
         }
-        main.removeCallbacks(autoHide);
-        main.postDelayed(autoHide, plugin.alertMinutes() * 60_000L);
+        return true;
     }
 
     private View build(Context context, KsTheme theme, List<Map<String, Object>> alerts) {

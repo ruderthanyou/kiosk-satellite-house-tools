@@ -117,12 +117,19 @@ final class Screensaver implements OverlayFactory {
         if (moonPhoto != null) view.sky.setMoonPhoto(moonPhoto);
         else loadCachedMoon(context);
         scheduleNextPhoto(0);
+        plugin.screensaverChanged();
         return view;
+    }
+
+    /** Main thread. */
+    boolean isUp() {
+        return view != null;
     }
 
     @Override
     public void onDestroy(View destroyed) {
         if (destroyed == view) view = null;
+        plugin.screensaverChanged();
         main.removeCallbacksAndMessages(null);
         ExecutorService w = worker;
         worker = null;

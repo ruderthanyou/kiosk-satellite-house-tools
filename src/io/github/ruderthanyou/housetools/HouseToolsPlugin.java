@@ -42,7 +42,7 @@ import me.jxl.kiosk.plugins.PluginHost;
  * <ul>
  *   <li><b>Screensaver</b> ({@link Screensaver}): photos in a lit room, an animated sky ({@link SkyView}) in a dark
  *       one. This class decides which one Kiosk Satellite shows ({@link #applyMode}) from the light sensor.</li>
- *   <li><b>Alert banner</b> ({@link AlertBanner}): a bar at the top for the alerts entity's items.</li>
+ *   <li><b>Alert banner</b> ({@link AlertBanner}): a bar for the alerts entity's items.</li>
  *   <li><b>Auto-close</b>: Kiosk Satellite's window is still on screen but has lost input focus to another app's
  *       window (for example the Google Assistant pop-up) for the set time, so bring Kiosk Satellite back to the
  *       front, which closes that window. Full-screen apps stop the activity instead and are left alone.</li>
@@ -713,6 +713,17 @@ public final class HouseToolsPlugin implements KioskPlugin {
         } catch (Throwable error) {
             log("House subscription: " + error);
         }
+    }
+
+    boolean screensaverUp() {
+        return screensaver.isUp();
+    }
+
+    /** The screensaver came up or went away; posted, because it calls this while Kiosk Satellite is still placing it. */
+    void screensaverChanged() {
+        main.post(() -> {
+            if (alive) banner.screensaverChanged();
+        });
     }
 
     // Used by Screensaver and AlertBanner.

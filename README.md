@@ -45,7 +45,7 @@ Star data: the Yale Bright Star Catalog, 5th revised edition (Hoffleit & Warren,
 
 ## Alert banner
 
-A bar at the top of the screen, over the dashboard and the screensaver, for the house's alerts (leak, garage open, laundry done, trash night...). It hides after 5 minutes or a tap, and comes back only for a new alert. Alerts come from an entity whose `items` attribute lists them as `{key, name, color}`; `color` is a color name such as Orange or Blue, and an alert with key `leak` is always red.
+A bar over the dashboard and the screensaver for the house's alerts (leak, garage open, laundry done, trash night...). Over the dashboard it sits at the bottom, clear of a menu along the top; over the plugin's own screensaver it sits at the top, clear of the light buttons. It hides after 5 minutes or a tap, and comes back only for a new alert. Alerts come from an entity whose `items` attribute lists them as `{key, name, color}`; `color` is a color name such as Orange or Blue, and an alert with key `leak` is always red.
 
 | Setting           | Default | Meaning                          |
 | ----------------- | ------- | -------------------------------- |
