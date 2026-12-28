@@ -1106,7 +1106,13 @@ final class Screensaver implements OverlayFactory {
                 boolean clearable = false;
                 for (Object o : alerts) if (!AlertBanner.target(Net.map(o)).isEmpty()) clearable = true;
                 // Nothing to clear: no listener, so the tap closes the screensaver like one on the photo.
-                if (clearable) alertChip.setOnClickListener(v -> plugin.alertChipTapped());
+                if (clearable) alertChip.setOnClickListener(v -> {
+                    try {
+                        plugin.alertChipTapped();
+                    } catch (Throwable error) {
+                        plugin.log("Alert chip: " + error);
+                    }
+                });
                 status.add(alertChip);
             }
             rebuildTop();

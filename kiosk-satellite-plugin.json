@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "house-tools",
   "name": "House Tools",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.ruderthanyou.housetools.HouseToolsPlugin",
@@ -136,7 +136,7 @@
       "title": "Alerts",
       "default": "",
       "group": "Alert banner",
-      "description": "An entity whose 'items' attribute lists the current alerts as {key, name, color, clear, tap, chime}. Used by the banner and the alert chip."
+      "description": "An entity whose 'items' attribute lists the current alerts as {key, name, color, clear, tap}. Used by the banner and the alert chip."
     },
     {
       "key": "photoIndexPath",
@@ -248,14 +248,6 @@
       "default": "",
       "group": "Alert banner",
       "description": "Optional on/off helper: off = no banner on this tablet."
-    },
-    {
-      "key": "alertVolume",
-      "type": "entity",
-      "title": "Chime volume",
-      "default": "",
-      "group": "Alert banner",
-      "description": "Optional number helper from 0 to 100 for the chime of alerts that ask for one. 0 = silent; empty = full."
     },
     {
       "key": "voiceTitle",

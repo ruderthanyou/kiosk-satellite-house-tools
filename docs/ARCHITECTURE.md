@@ -112,3 +112,4 @@ The plugin keeps almost nothing on the tablet's flash storage, so it doesn't wea
 - **Touch tracking** notes only that a finger went down and when; it never sees key presses, text or touch positions.
 - **The optional Home Assistant address setting** receives signed photo links, so only point it at your own Home Assistant.
 - **Builds**: GitHub actions are pinned to exact commits; Prettier and its Java plugin are pinned versions. Kiosk Satellite only installs release files uploaded by GitHub Actions.
+- `executeCommand` accepts only a short list of commands and only Boolean and String arguments; anything else throws, and an uncaught throw crashes Kiosk Satellite, which then turns the plugin off (0.6.0 did this with a chime). Catch around every host call.

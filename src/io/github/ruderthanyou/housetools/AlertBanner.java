@@ -38,7 +38,6 @@ final class AlertBanner {
     private final Set<String> shown = new HashSet<>(); // alert keys already announced
     private List<Map<String, Object>> current = new ArrayList<>();
     private boolean visible;
-    private boolean primed; // the first list after a start is old news: show it, but don't chime
 
     AlertBanner(HouseToolsPlugin plugin) {
         this.plugin = plugin;
@@ -55,21 +54,14 @@ final class AlertBanner {
         }
         shown.retainAll(keys); // a cleared alert can announce itself again next time
         current = list;
-        if (list.isEmpty()) primed = true;
         if (!enabled || list.isEmpty()) {
             hide();
             return;
         }
-        boolean fresh = false, chime = false;
-        for (Map<String, Object> a : list) {
-            if (!shown.add(Net.str(a.get("key")))) continue;
-            fresh = true;
-            if (Boolean.TRUE.equals(a.get("chime"))) chime = true;
-        }
-        if (chime && primed) plugin.playAlertChime();
+        boolean fresh = false;
+        for (String k : keys) if (shown.add(k)) fresh = true;
         if (fresh) show();
         else if (visible) show(); // refresh text for the alerts still listed
-        primed = true;
     }
 
     /** What a tap acts on: 'tap' if the alert has one (a script), else 'clear' (a helper or a button); "" = nothing. */
