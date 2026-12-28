@@ -751,10 +751,7 @@ public final class HouseToolsPlugin implements KioskPlugin {
         Map<String, Object> message = new HashMap<>();
         message.put("type", "call_service");
         message.put("domain", domain);
-        message.put(
-            "service",
-            domain.endsWith("button") ? "press" : "script".equals(domain) ? "turn_on" : "turn_off"
-        );
+        message.put("service", domain.endsWith("button") ? "press" : "script".equals(domain) ? "turn_on" : "turn_off");
         message.put("target", Collections.singletonMap("entity_id", entityId));
         h.haCall(message, (ok, data, error) -> {
             if (ok) return;

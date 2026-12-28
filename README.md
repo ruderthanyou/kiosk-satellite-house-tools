@@ -56,13 +56,13 @@ Alerts come from an entity whose `items` attribute lists them as `{key, name, co
 - `tap`: used instead of `clear` when present, for a tap that does something other than clear, such as a script that quiets a spoken alarm.
 - `chime`: `true` plays Kiosk Satellite's notification chime when the alert starts.
 
-| Setting           | Default | Meaning                          |
-| ----------------- | ------- | -------------------------------- |
-| Show alert banner | On      | Turns the banner on or off       |
-| Alerts            | empty   | The entity that lists the alerts |
-| Hide banner after | 5 min   | How long it stays up             |
-| Alerts on this tablet | empty | Optional on/off helper: off = no banner here |
-| Chime volume | empty | Optional 0 to 100 helper; 0 = silent |
+| Setting               | Default | Meaning                                      |
+| --------------------- | ------- | -------------------------------------------- |
+| Show alert banner     | On      | Turns the banner on or off                   |
+| Alerts                | empty   | The entity that lists the alerts             |
+| Hide banner after     | 5 min   | How long it stays up                         |
+| Alerts on this tablet | empty   | Optional on/off helper: off = no banner here |
+| Chime volume          | empty   | Optional 0 to 100 helper; 0 = silent         |
 
 ## Auto-close
 
